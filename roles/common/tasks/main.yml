@@ -1,0 +1,13 @@
+---
+- name: Update packages
+  yum:
+    name: "*"
+    state: latest
+
+- name: Install common packages
+  yum:
+    name:
+      - git
+      - unzip
+      - wget
+    state: present

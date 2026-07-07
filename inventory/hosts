@@ -1,0 +1,5 @@
+[web]
+43.204.230.243 ansible_user=ansible
+
+[database]
+172.31.34.43 ansible_user=ec2-user

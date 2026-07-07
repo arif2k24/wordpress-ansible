@@ -1,0 +1,75 @@
+---
+- name: Install Nginx
+  yum:
+    name: nginx
+    state: present
+
+- name: Install PHP
+  yum:
+    name:
+      - php
+      - php-fpm
+      - php-mysqlnd
+    state: present
+
+- name: Start Nginx
+  service:
+    name: nginx
+    enabled: yes
+    state: started
+
+- name: Start PHP-FPM
+  service:
+    name: php-fpm
+    enabled: yes
+    state: started
+
+- name: Copy Nginx configuration
+  template:
+    src: myblog.conf.j2
+    dest: /etc/nginx/conf.d/myblog.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Restart Nginx
+
+
+- name: Download WordPress
+  get_url:
+    url: https://wordpress.org/latest.tar.gz
+    dest: /tmp/latest.tar.gz
+    mode: '0644'
+- name: Extract WordPress
+  unarchive:
+    src: /tmp/latest.tar.gz
+    dest: /tmp/
+    remote_src: yes
+- name: Create web root directory
+  file:
+    path: "{{ wordpress_root }}"
+    state: directory
+    owner: nginx
+    group: nginx
+    mode: '0755'
+- name: Copy WordPress files
+  copy:
+    src: /tmp/wordpress/
+    dest: "{{ wordpress_root }}/"
+    remote_src: yes
+    owner: nginx
+    group: nginx
+
+- name: Check if wp-config.php exists
+  stat:
+    path: "{{ wordpress_root }}/wp-config.php"
+  register: wp_config
+
+- name: Create wp-config.php
+  template:
+    src: wp-config.php.j2
+    dest: "{{ wordpress_root }}/wp-config.php"
+    owner: "{{ web_owner }}"
+    group: "{{ web_group }}"
+    mode: '0644'
+  when: not wp_config.stat.exists    

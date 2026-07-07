@@ -1,0 +1,35 @@
+server {
+    listen 80;
+    server_name {{ wordpress_domain }} www.{{ wordpress_domain }};
+
+    root {{ wordpress_root }};
+    index index.php index.html index.htm;
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php-fpm/www.sock;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+
+    location /phpmyadmin {
+        alias /usr/share/phpMyAdmin/;
+        index index.php;
+
+        location ~ ^/phpmyadmin/(.+\.php)$ {
+            alias /usr/share/phpMyAdmin/$1;
+            include fastcgi_params;
+            fastcgi_pass unix:/run/php-fpm/www.sock;
+            fastcgi_index index.php;
+            fastcgi_param SCRIPT_FILENAME /usr/share/phpMyAdmin/$1;
+        }
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+}

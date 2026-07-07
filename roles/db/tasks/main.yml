@@ -1,0 +1,34 @@
+---
+- name: Install MariaDB
+  yum:
+    name:
+      - mariadb105-server
+      - python3-pip
+    state: present
+
+- name: Install PyMySQL using pip
+  pip:
+    name: PyMySQL
+    executable: pip3
+- name: Enable and Start MariaDB
+  service:
+    name: mariadb
+    enabled: yes
+    state: started
+
+- name: Create WordPress Database
+  community.mysql.mysql_db:
+    name: "{{ db_name }}"
+    state: present
+    login_user: "{{ mysql_root_user }}"
+    login_password: "{{ mysql_root_password }}"
+
+- name: Create WordPress Database User
+  community.mysql.mysql_user:
+    name: "{{ db_user }}"
+    password: "{{ db_password }}"
+    host: "%"
+    priv: "{{ db_name }}.*:ALL"
+    state: present
+    login_user: "{{ mysql_root_user }}"
+    login_password: "{{ mysql_root_password }}"

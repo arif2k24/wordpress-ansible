@@ -1,0 +1,20 @@
+---
+# Domain
+wordpress_domain: example.com
+
+# Web Directory
+wordpress_root: /home/ec2-user/myblog/public
+
+# Database
+db_host: 172.31.x.x
+db_name: wordpressdb
+db_user: wpuser
+db_password: CHANGE_ME
+
+# Web Server User
+web_owner: nginx
+web_group: nginx
+
+# MariaDB Root
+mysql_root_user: root
+mysql_root_password: CHANGE_ME

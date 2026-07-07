@@ -1,0 +1,17 @@
+# Ignore Ansible output
+ansible-output.txt
+
+# Ignore SSH keys
+*.pem
+
+# Ignore Ansible retry files
+*.retry
+
+# Ignore Python cache
+__pycache__/
+
+# Ignore macOS files
+.DS_Store
+
+# Ignore secret variables
+group_vars/all.yml
